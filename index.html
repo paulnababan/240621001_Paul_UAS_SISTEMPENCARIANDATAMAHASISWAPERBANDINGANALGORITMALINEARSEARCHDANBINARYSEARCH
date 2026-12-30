@@ -15,7 +15,7 @@
   </header>
 
   <main class="container">
-    <!-- 1. Pencarian & Skenario Pengujian -->
+    <!-- Pencarian & Skenario Pengujian -->
     <section class="card">
       <div class="card-header">
         <h2>1. Pencarian &amp; Skenario Pengujian</h2>
@@ -44,7 +44,7 @@
       </div>
     </section>
 
-    <!-- 2. Hasil Perbandingan Algoritma -->
+    <!-- Hasil Perbandingan Algoritma -->
     <section class="card" id="resultsSection" style="display: none;">
       <div class="card-header">
         <h2>2. Hasil Perbandingan Algoritma</h2>
@@ -72,7 +72,7 @@
       </div>
     </section>
 
-    <!-- 3. Manajemen Data Mahasiswa -->
+    <!-- Manajemen Data Mahasiswa -->
     <section class="card">
       <div class="card-header">
         <h2>3. Manajemen Data Mahasiswa</h2>
@@ -100,6 +100,20 @@
           </thead>
           <tbody id="studentTableBody"></tbody>
         </table>
+      </div>
+       <div id="paginationControls" class="pagination">
+        <div class="pagination-buttons">
+          <button type="button" id="btnFirstPage" class="btn btn-secondary">« Awal</button>
+          <button type="button" id="btnPrevPage" class="btn btn-secondary">‹ Sebelumnya</button>
+          <span id="pageInfo" class="page-info">Halaman 1 dari 1</span>
+          <button type="button" id="btnNextPage" class="btn btn-secondary">Berikutnya ›</button>
+          <button type="button" id="btnLastPage" class="btn btn-secondary">Terakhir »</button>
+        </div>
+        <form id="jumpPageForm" class="jump-form">
+          <label for="jumpPageInput">Lompat ke:</label>
+          <input type="number" id="jumpPageInput" min="1" placeholder="Hal..." required />
+          <button type="submit" class="btn btn-outline">Buka</button>
+        </form>
       </div>
     </section>
   </main>

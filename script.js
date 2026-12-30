@@ -1,5 +1,5 @@
 const STORAGE_KEY = "daa_students_data";
-const MAX_DISPLAY_ROWS = 50;
+const ROWS_PER_PAGE = 50;
 const MAX_STORAGE_ITEMS = 500;
 
 const DEFAULT_STUDENTS = [
@@ -31,9 +31,9 @@ function updateSearchPlaceholder() {
   const key = document.getElementById("searchBy").value;
   const input = document.getElementById("searchQuery");
   if (key === "nim") {
-    input.placeholder = "Masukkan NIM";
+    input.placeholder = "Masukkan NIM...";
   } else {
-    input.placeholder = "Masukkan Nama lengkap (mis. Joko Susilo)...";
+    input.placeholder = "Masukkan Nama lengkap...";
   }
 }
 
@@ -61,17 +61,27 @@ function loadFromStorage() {
 }
 
 let students = loadFromStorage();
+let currentPage = 1;
+
+function getTotalPages() {
+  return Math.max(1, Math.ceil(students.length / ROWS_PER_PAGE));
+}
 
 function renderTable() {
   const tbody = document.getElementById("studentTableBody");
   const totalCount = document.getElementById("totalCount");
   const tableNote = document.getElementById("tableNote");
+  const pageInfo = document.getElementById("pageInfo");
+  const jumpInput = document.getElementById("jumpPageInput");
+
+  const totalPages = getTotalPages();
+  currentPage = Math.min(Math.max(1, currentPage), totalPages);
 
   totalCount.textContent = students.length.toLocaleString("id-ID");
   tbody.innerHTML = "";
 
   if (students.length === 0) {
-    tableNote.textContent = "";
+    tableNote.textContent = "Belum ada data mahasiswa.";
     tbody.innerHTML = `
       <tr>
         <td colspan="5" class="empty-state">
@@ -79,30 +89,39 @@ function renderTable() {
         </td>
       </tr>
     `;
-    return;
-  }
-
-  const displayLimit = Math.min(students.length, MAX_DISPLAY_ROWS);
-  if (students.length > MAX_DISPLAY_ROWS) {
-    tableNote.textContent = `Menampilkan ${MAX_DISPLAY_ROWS} data pertama dari total ${students.length.toLocaleString("id-ID")} data agar browser tetap ringan.`;
   } else {
-    tableNote.textContent = "Data tersimpan otomatis di browser (localStorage).";
+    const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
+    const endIndex = Math.min(startIndex + ROWS_PER_PAGE, students.length);
+    const storageNote = students.length <= MAX_STORAGE_ITEMS
+      ? " Data tersimpan otomatis di browser (localStorage)."
+      : " Dataset besar disimpan di memori sementara (RAM).";
+
+    tableNote.textContent = `Menampilkan data ${(startIndex + 1).toLocaleString("id-ID")}–${endIndex.toLocaleString("id-ID")} dari ${students.length.toLocaleString("id-ID")} data.${storageNote}`;
+
+    for (let i = startIndex; i < endIndex; i++) {
+      const mhs = students[i];
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="center">${(i + 1).toLocaleString("id-ID")}</td>
+        <td class="nim-cell">${escapeHtml(mhs.nim)}</td>
+        <td>${escapeHtml(mhs.nama)}</td>
+        <td>${escapeHtml(mhs.jurusan)}</td>
+        <td class="center">
+          <button type="button" class="btn btn-danger-ghost" onclick="deleteStudent(${i})">Hapus</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
   }
 
-  for (let i = 0; i < displayLimit; i++) {
-    const mhs = students[i];
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td class="center">${i + 1}</td>
-      <td class="nim-cell">${escapeHtml(mhs.nim)}</td>
-      <td>${escapeHtml(mhs.nama)}</td>
-      <td>${escapeHtml(mhs.jurusan)}</td>
-      <td class="center">
-        <button type="button" class="btn btn-danger-ghost" onclick="deleteStudent(${i})">Hapus</button>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  }
+  pageInfo.textContent = `Halaman ${currentPage.toLocaleString("id-ID")} dari ${totalPages.toLocaleString("id-ID")}`;
+  jumpInput.max = totalPages;
+  jumpInput.value = "";
+
+  document.getElementById("btnFirstPage").disabled = currentPage === 1;
+  document.getElementById("btnPrevPage").disabled = currentPage === 1;
+  document.getElementById("btnNextPage").disabled = currentPage === totalPages;
+  document.getElementById("btnLastPage").disabled = currentPage === totalPages;
 }
 
 function deleteStudent(index) {
@@ -303,6 +322,7 @@ function generateStudents(count, presetBtnId) {
   }
 
   students = generated;
+  currentPage = 1;
   setActivePreset(presetBtnId);
   saveToStorage();
   renderTable();
@@ -339,6 +359,7 @@ document.getElementById("addStudentForm").addEventListener("submit", (e) => {
   if (!nim || !nama || !jurusan) return;
 
   students.push({ nim, nama, jurusan });
+  currentPage = getTotalPages();
   setActivePreset(null);
   saveToStorage();
   renderTable();
@@ -347,6 +368,7 @@ document.getElementById("addStudentForm").addEventListener("submit", (e) => {
 
 document.getElementById("btnDefault").addEventListener("click", () => {
   students = [...DEFAULT_STUDENTS];
+  currentPage = 1;
   setActivePreset("btnDefault");
   saveToStorage();
   renderTable();
@@ -364,6 +386,39 @@ document.getElementById("btnWorstCase").addEventListener("click", () => {
   const input = document.getElementById("searchQuery");
   input.value = lastStudent[key];
   input.focus();
+});
+
+document.getElementById("btnFirstPage").addEventListener("click", () => {
+  currentPage = 1;
+  renderTable();
+});
+
+document.getElementById("btnPrevPage").addEventListener("click", () => {
+  if (currentPage > 1) {
+    currentPage--;
+    renderTable();
+  }
+});
+
+document.getElementById("btnNextPage").addEventListener("click", () => {
+  if (currentPage < getTotalPages()) {
+    currentPage++;
+    renderTable();
+  }
+});
+
+document.getElementById("btnLastPage").addEventListener("click", () => {
+  currentPage = getTotalPages();
+  renderTable();
+});
+
+document.getElementById("jumpPageForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const targetPage = parseInt(document.getElementById("jumpPageInput").value, 10);
+  if (!isNaN(targetPage)) {
+    currentPage = Math.min(Math.max(1, targetPage), getTotalPages());
+    renderTable();
+  }
 });
 
 updateSearchPlaceholder();
