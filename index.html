@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pencarian Data Mahasiswa - Linear vs Binary Search</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>Sistem Pencarian Data Mahasiswa</h1>
+      <p>Perbandingan performa <strong>Linear Search</strong> dan <strong>Binary Search (Divide and Conquer)</strong> pada berbagai skala data</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Pencarian & Skenario Pengujian -->
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Pencarian &amp; Skenario Pengujian</h2>
+      </div>
+
+      <form id="searchForm" class="search-form">
+        <select id="searchBy" aria-label="Cari berdasarkan">
+          <option value="nim">Berdasarkan NIM</option>
+          <option value="nama">Berdasarkan Nama</option>
+        </select>
+        <input type="text" id="searchQuery" placeholder="Masukkan NIM" required />
+        <button type="submit" class="btn btn-primary">Cari &amp; Bandingkan</button>
+      </form>
+
+      <div class="toolbar-row">
+        <div class="preset-wrap">
+          <span class="label-inline">Data Uji:</span>
+          <div class="preset-group" role="group" aria-label="Pilih skala data uji">
+            <button type="button" id="btnDefault" class="btn btn-preset active">Default (10)</button>
+            <button type="button" id="btnGen1k" class="btn btn-preset">1.000 Data</button>
+            <button type="button" id="btnGen10k" class="btn btn-preset">10.000 Data</button>
+            <button type="button" id="btnGen100k" class="btn btn-preset">100.000 Data</button>
+          </div>
+        </div>
+        <button type="button" id="btnWorstCase" class="btn btn-outline">Isi Target Terakhir (Worst-Case)</button>
+      </div>
+    </section>
+
+    <!-- 2. Hasil Perbandingan Algoritma -->
+    <section class="card" id="resultsSection" style="display: none;">
+      <div class="card-header">
+        <h2>2. Hasil Perbandingan Algoritma</h2>
+      </div>
+
+      <div id="foundBanner" class="found-banner"></div>
+      <div class="comparison-grid" id="comparisonCards"></div>
+
+      <h3 class="sub-heading">Ringkasan Performa Teknis</h3>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Algoritma</th>
+              <th>Pendekatan</th>
+              <th class="center">Status</th>
+              <th class="num">Jumlah Langkah</th>
+              <th class="num">Waktu (ms)</th>
+              <th class="center">Kompleksitas Waktu</th>
+              <th class="center">Kompleksitas Ruang</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Manajemen Data Mahasiswa -->
+    <section class="card">
+      <div class="card-header">
+        <h2>3. Manajemen Data Mahasiswa</h2>
+        <span class="count-badge"><span id="totalCount">0</span> Data</span>
+      </div>
+
+      <form id="addStudentForm" class="add-form">
+        <input type="text" id="inputNim" placeholder="NIM" required />
+        <input type="text" id="inputNama" placeholder="Nama Lengkap" required />
+        <input type="text" id="inputJurusan" placeholder="Jurusan" required />
+        <button type="submit" class="btn btn-success">+ Tambah</button>
+      </form>
+
+      <p id="tableNote" class="note"></p>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="center" style="width: 56px;">No</th>
+              <th style="width: 150px;">NIM</th>
+              <th>Nama Mahasiswa</th>
+              <th>Jurusan</th>
+              <th class="center" style="width: 96px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Proyek UAS Desain dan Analisis Algoritma (DAA) — Pencarian Data Mahasiswa</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
